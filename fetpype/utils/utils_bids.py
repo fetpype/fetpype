@@ -329,13 +329,14 @@ def create_bids_datasink(
         )
 
     # ** Rule 4: Segmentation Output **
-    if seg_label and rec_label and pipeline_name != "preprocessing":
+    if seg_label and pipeline_name != "preprocessing":
         seg_mapping = {
             "bounti": "input_srr-mask-brain_bounti-19",
             "fetalsynthseg": "seg-fetalsynthseg_pred",
             "multibounti": "multi_tissue_bounti_label"
         }
         seg_filename = seg_mapping.get(seg_label, "pred")
+        label = f"_rec-{rec_label}" if rec_label else ""
         # with session and with acquisition
         regex_subs.append(
             (
@@ -347,7 +348,7 @@ def create_bids_datasink(
                 ),
                 (
                     rf"{bids_derivatives_root}/sub-\3/ses-\2/{datatype}/"
-                    rf"sub-\3_ses-\2_acq-\1_rec-{rec_label}"
+                    rf"sub-\3_ses-\2_acq-\1_{label}"
                     rf"_seg-{seg_label}_dseg\4"
                 ),
             )
@@ -363,7 +364,7 @@ def create_bids_datasink(
                 ),
                 (
                     rf"{bids_derivatives_root}/sub-\2/ses-\1/{datatype}/"
-                    rf"sub-\2_ses-\1_rec-{rec_label}_seg-{seg_label}_dseg\3"
+                    rf"sub-\2_ses-\1_{label}_seg-{seg_label}_dseg\3"
                 ),
             )
         )
@@ -378,7 +379,7 @@ def create_bids_datasink(
                 ),
                 (
                     rf"{bids_derivatives_root}/sub-\2/{datatype}/"
-                    rf"sub-\2_acq-\1_rec-{rec_label}_seg-{seg_label}_dseg\3"
+                    rf"sub-\2_acq-\1_{label}_seg-{seg_label}_dseg\3"
                 ),
             )
         )
@@ -393,7 +394,7 @@ def create_bids_datasink(
                 ),
                 (
                     rf"{bids_derivatives_root}/sub-\1/{datatype}/"
-                    rf"sub-\1_rec-{rec_label}_seg-{seg_label}_dseg\2"
+                    rf"sub-\1_{label}_seg-{seg_label}_dseg\2"
                 ),
             )
         )

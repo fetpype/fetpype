@@ -195,136 +195,48 @@ def create_bids_datasink(
     regex_subs = []
 
     bids_derivatives_root = out_dir  # we already pass the bids derivatives
-    escaped_bids_derivatives_root = re.escape(out_dir)
 
     if pipeline_name == "preprocessing":
         # ** Rule 1: Preprocessing Stacks (Denoised) **
         if desc_label == "denoised":
-            # with session
-            regex_subs.append(
-                (
-                    (
-                        rf"^{escaped_bids_derivatives_root}/"
-                        rf".*?_?session_([^/]+)"
-                        rf"_subject_([^/]+).*?/?_denoising.*/"
-                        rf"(sub-[^_]+_ses-[^_]+(?:_acq-[^_]+)?(?:_run-\d+))?"
-                        rf"_T2w_noise_corrected(\.nii(?:\.gz)?)$"
-                    ),
-                    (
-                        rf"{bids_derivatives_root}/sub-\2/ses-\1/{datatype}"
-                        rf"/\3_desc-denoised_T2w\4"
-                    ),
-                )
-            )
-            # without session
-            regex_subs.append(
-                (
-                    (
-                        rf"^{escaped_bids_derivatives_root}/"
-                        rf"(?!.*?_?session_[^/]+).*?_?subject_([^/]+).*?/"
-                        rf"?_denoising.*/"
-                        rf"(sub-[^_]+(?:_acq-[^_]+)?(?:_run-\d+)?)?_?"
-                        rf"T2w_noise_corrected(\.nii(?:\.gz)?)$"
-                    ),
-                    (
-                        rf"{bids_derivatives_root}/sub-\1/{datatype}"
-                        rf"/\2_desc-denoised_T2w\3"
-                    ),
+            regex_subs.extend(
+                build_bids_entity_substitutions(
+                    output_root=bids_derivatives_root,
+                    datatype=datatype,
+                    input_filename_pattern=r"[^/]*?(?:_(?P<run>run-\d+))?"
+                                           r"_T2w_noise_corrected",
+                    extension_pattern=r"nii(?:\.gz)?",
+                    input_path_pattern=r".*?/?_denoising.*/",
+                    output_label=rf"\g<run>_desc-{desc_label}",
+                    output_suffix="T2w"
                 )
             )
 
         # ** Rule 2: Preprocessing Masks (Cropped) **
         if desc_label == "cropped":
-            # with session
-            regex_subs.append(
-                (
-                    (
-                        rf"^{escaped_bids_derivatives_root}/.*?_session_"
-                        rf"([^/]+)_subject_([^/]+).*/?_cropping.*/"
-                        rf"(sub-[^_]+_ses-[^_]+(?:_acq-[^_]+)?(?:_run-\d+)?)_"
-                        rf"mask(\.nii(?:\.gz)?)$"
-                    ),
-                    (
-                        rf"{bids_derivatives_root}/sub-\2/ses-\1/{datatype}"
-                        rf"/\3_desc-cropped_mask\4"
-                    ),
-                )
-            )
-            # without session
-            regex_subs.append(
-                (
-                    (
-                        rf"^{escaped_bids_derivatives_root}/"
-                        rf"(?!.*?_session_[^/]+).*?_subject_"
-                        rf"([^/]+).*/?_cropping.*/"
-                        rf"(sub-[^_]+(?:_acq-[^_]+)?(?:_run-\d+)?)_"
-                        rf"mask(\.nii(?:\.gz)?)$"
-                    ),
-                    (
-                        rf"{bids_derivatives_root}/sub-\1/{datatype}"
-                        rf"/\2_desc-cropped_mask\3"
-                    ),
+            regex_subs.extend(
+                build_bids_entity_substitutions(
+                    output_root=bids_derivatives_root,
+                    datatype=datatype,
+                    input_filename_pattern=r"[^/]*?(?:_(?P<run>run-\d+))?"
+                                           r"_mask",
+                    extension_pattern=r"nii(?:\.gz)?",
+                    input_path_pattern=r".*?/?_cropping.*/",
+                    output_label=rf"\g<run>_desc-{desc_label}",
+                    output_suffix="mask"
                 )
             )
 
     # ** Rule 3: Reconstruction Output **
     if rec_label and not seg_label and pipeline_name != "preprocessing":
-        # with session and with acquisition
-        regex_subs.append(
-            (
-                (
-                    rf"^{escaped_bids_derivatives_root}/"
-                    rf".*?_?acquisition_([^/]+)_session_([^/]+)"
-                    rf"_subject_([^/]+).*/(?:[^/]+)(\.nii(?:\.gz)?)$"
-                ),
-                (
-                    rf"{bids_derivatives_root}/sub-\3/ses-\2/"
-                    rf"{datatype}/sub-\3_ses-\2_acq-\1_rec-{rec_label}_T2w\4"
-                ),
-            )
-        )
-        # with session and without acquisition
-        regex_subs.append(
-            (
-                (
-                    rf"^{escaped_bids_derivatives_root}/"
-                    rf"(?!.*?_?acquisition_[^/]+)"
-                    rf".*?_?session_([^/]+)_subject_([^/]+).*/"
-                    rf"(?:[^/]+)(\.nii(?:\.gz)?)$"
-                ),
-                (
-                    rf"{bids_derivatives_root}/sub-\2/ses-\1/"
-                    rf"{datatype}/sub-\2_ses-\1_rec-{rec_label}_T2w\3"
-                ),
-            )
-        )
-        # without session and with acquisition
-        regex_subs.append(
-            (
-                (
-                    rf"^{escaped_bids_derivatives_root}/"
-                    rf"(?!.*?_?session_[^/]+)"
-                    rf".*?_?acquisition_([^/]+)_subject_([^/]+).*/"
-                    rf"(?:[^/]+)(\.nii(?:\.gz)?)$"
-                ),
-                (
-                    rf"{bids_derivatives_root}/sub-\2/"
-                    rf"{datatype}/sub-\2_acq-\1_rec-{rec_label}_T2w\3"
-                ),
-            )
-        )
-        # without session and without acquisition
-        regex_subs.append(
-            (
-                (
-                    rf"^{escaped_bids_derivatives_root}/"
-                    rf"(?!.*?_?acquisition_[^/]+)(?!.*?_?session_[^/]+)"
-                    rf".*?_?subject_([^/]+).*/(?:[^/]+)(\.nii(?:\.gz)?)$"
-                ),
-                (
-                    rf"{bids_derivatives_root}/sub-\1/"
-                    rf"{datatype}/sub-\1_rec-{rec_label}_T2w\2"
-                ),
+        regex_subs.extend(
+            build_bids_entity_substitutions(
+                output_root=bids_derivatives_root,
+                datatype=datatype,
+                input_filename_pattern=r"(?:[^/]+)",
+                extension_pattern=r"nii(?:\.gz)?",
+                output_label=f"rec-{rec_label}",
+                output_suffix="T2w"
             )
         )
 
@@ -337,189 +249,31 @@ def create_bids_datasink(
         }
         seg_filename = seg_mapping.get(seg_label, "pred")
         label = f"_rec-{rec_label}" if rec_label else ""
-        # with session and with acquisition
-        regex_subs.append(
-            (
-                (
-                    rf"^{escaped_bids_derivatives_root}/"
-                    rf".*?_?acquisition_([^/]+)_session_([^/]+)"
-                    rf"_subject_([^/]+).*/"
-                    rf"{seg_filename}(\.nii(?:\.gz)?)$"
-                ),
-                (
-                    rf"{bids_derivatives_root}/sub-\3/ses-\2/{datatype}/"
-                    rf"sub-\3_ses-\2_acq-\1_{label}"
-                    rf"_seg-{seg_label}_dseg\4"
-                ),
-            )
-        )
-        # with session and without acquisition
-        regex_subs.append(
-            (
-                (
-                    rf"^{escaped_bids_derivatives_root}/"
-                    rf"(?!.*?_?acquisition_[^/]+)"
-                    rf".*?_?session_([^/]+)_subject_([^/]+).*/"
-                    rf"{seg_filename}(\.nii(?:\.gz)?)$"
-                ),
-                (
-                    rf"{bids_derivatives_root}/sub-\2/ses-\1/{datatype}/"
-                    rf"sub-\2_ses-\1_{label}_seg-{seg_label}_dseg\3"
-                ),
-            )
-        )
-        # without session and with acquisition
-        regex_subs.append(
-            (
-                (
-                    rf"^{escaped_bids_derivatives_root}/"
-                    rf"(?!.*?_?session_[^/]+)"
-                    rf".*?_?acquisition_([^/]+)_subject_([^/]+).*/"
-                    rf"{seg_filename}(\.nii(?:\.gz)?)$"
-                ),
-                (
-                    rf"{bids_derivatives_root}/sub-\2/{datatype}/"
-                    rf"sub-\2_acq-\1_{label}_seg-{seg_label}_dseg\3"
-                ),
-            )
-        )
-        # without session and without acquisition
-        regex_subs.append(
-            (
-                (
-                    rf"^{escaped_bids_derivatives_root}/"
-                    rf"(?!.*?_?acquisition_[^/]+)(?!.*?_?session_[^/]+)"
-                    rf".*?_?subject_([^/]+).*/"
-                    rf"{seg_filename}(\.nii(?:\.gz)?)$"
-                ),
-                (
-                    rf"{bids_derivatives_root}/sub-\1/{datatype}/"
-                    rf"sub-\1_{label}_seg-{seg_label}_dseg\2"
-                ),
-            )
-        )
-    # ** Rule 5: Surface outputs (.gii) **
-    if surf_label:
-        label = f"_rec-{rec_label}" if rec_label else ""
         label += f"_seg-{seg_label}" if seg_label else ""
-        # with session and with acquisition
-        regex_subs.append(
-            (
-                (
-                    rf"^{escaped_bids_derivatives_root}/"
-                    rf".*?_?acquisition_([^/]+)_session_([^/]+)"
-                    rf"_subject_([^/]+).*/([^/]+)\.gii$"
-                ),
-                (
-                    rf"{bids_derivatives_root}/sub-\3/ses-\2/{datatype}/"
-                    rf"sub-\3_ses-\2_acq-\1{label}_\4.gii"
-                ),
-            )
-        )
-        # with session and without acquisition
-        regex_subs.append(
-            (
-                (
-                    rf"^{escaped_bids_derivatives_root}/"
-                    rf"(?!.*?_?acquisition_[^/]+)"
-                    rf".*?_?session_([^/]+)_subject_([^/]+).*/"
-                    rf"([^/]+)\.gii$"
-                ),
-                (
-                    rf"{bids_derivatives_root}/sub-\2/ses-\1/{datatype}/"
-                    rf"sub-\2_ses-\1{label}_\3.gii"
-                ),
-            )
-        )
-        # without session and with acquisition
-        regex_subs.append(
-            (
-                (
-                    rf"^{escaped_bids_derivatives_root}/"
-                    rf"(?!.*?_?session_[^/]+)"
-                    rf".*?_?acquisition_([^/]+)_subject_([^/]+).*/"
-                    rf"([^/]+)\.gii$"
-                ),
-                (
-                    rf"{bids_derivatives_root}/sub-\2/{datatype}/"
-                    rf"sub-\2_acq-\1{label}_\3.gii"
-                ),
-            )
-        )
-        # without session and without acquisition
-        regex_subs.append(
-            (
-                (
-                    rf"^{escaped_bids_derivatives_root}/"
-                    rf"(?!.*?_?acquisition_[^/]+)(?!.*?_?session_[^/]+)"
-                    rf".*?_?subject_([^/]+).*/"
-                    rf"([^/]+)\.gii$"
-                ),
-                (
-                    rf"{bids_derivatives_root}/sub-\1/{datatype}/"
-                    rf"sub-\1{label}_\2.gii"
-                ),
+        regex_subs.extend(
+            build_bids_entity_substitutions(
+                output_root=bids_derivatives_root,
+                datatype=datatype,
+                input_filename_pattern=seg_filename,
+                extension_pattern=r"nii(?:\.gz)?",
+                output_label=label,
+                output_suffix="dseg",
             )
         )
 
-        # ** Rule 6: Surface outputs (.stl) **
-        # with session and with acquisition
-        regex_subs.append(
-            (
-                (
-                    rf"^{escaped_bids_derivatives_root}/"
-                    rf".*?_?acquisition_([^/]+)_session_([^/]+)"
-                    rf"_subject_([^/]+).*/([^/]+)\.stl$"
-                ),
-                (
-                    rf"{bids_derivatives_root}/sub-\3/ses-\2/{datatype}/"
-                    rf"sub-\3_ses-\2_acq-\1{label}_\4.stl"
-                ),
-            )
-        )
-        # with session and without acquisition
-        regex_subs.append(
-            (
-                (
-                    rf"^{escaped_bids_derivatives_root}/"
-                    rf"(?!.*?_?acquisition_[^/]+)"
-                    rf".*?_?session_([^/]+)_subject_([^/]+).*/"
-                    rf"([^/]+)\.stl$"
-                ),
-                (
-                    rf"{bids_derivatives_root}/sub-\2/ses-\1/{datatype}/"
-                    rf"sub-\2_ses-\1{label}_\3.stl"
-                ),
-            )
-        )
-        # without session and with acquisition
-        regex_subs.append(
-            (
-                (
-                    rf"^{escaped_bids_derivatives_root}/"
-                    rf"(?!.*?_?session_[^/]+)"
-                    rf".*?_?acquisition_([^/]+)_subject_([^/]+).*/"
-                    rf"([^/]+)\.stl$"
-                ),
-                (
-                    rf"{bids_derivatives_root}/sub-\2/{datatype}/"
-                    rf"sub-\2_acq-\1{label}_\3.stl"
-                ),
-            )
-        )
-        # without session and without acquisition
-        regex_subs.append(
-            (
-                (
-                    rf"^{escaped_bids_derivatives_root}/"
-                    rf"(?!.*?_?acquisition_[^/]+)(?!.*?_?session_[^/]+)"
-                    rf".*?_?subject_([^/]+).*/"
-                    rf"([^/]+)\.stl$"
-                ),
-                (
-                    rf"{bids_derivatives_root}/sub-\1/{datatype}/"
-                    rf"sub-\1{label}_\2.stl"
-                ),
+    # ** Rule 5/6: Surface outputs (.gii) and (.stl) **
+    if surf_label:
+        label = f"_rec-{rec_label}" if rec_label else ""
+        label += f"_seg-{seg_label}" if seg_label else ""
+
+        regex_subs.extend(
+            build_bids_entity_substitutions(
+                output_root=bids_derivatives_root,
+                datatype=datatype,
+                input_filename_pattern=r"(?P<stem>[^/]+)",
+                extension_pattern=r"(?:gii|stl)",
+                output_label=label,
+                output_suffix=r"\g<stem>"
             )
         )
 
@@ -704,3 +458,79 @@ def create_description_file(out_dir, algo, prev_desc=None, cfg=None):
             encoding="utf-8",
         ) as outfile:
             json.dump(description, outfile, indent=4)
+
+
+def build_bids_entity_substitutions(
+    output_root,
+    datatype,
+    input_filename_pattern,
+    extension_pattern,
+    output_label,
+    output_suffix,
+    input_path_pattern=r".*/"
+):
+    """Build DataSink regex substitutions for all session/acquisition cases.
+
+    Args:
+        output_root: Destination directory, such as ``/out``.
+        datatype: BIDS datatype directory, such as ``anat``.
+        input_filename_pattern: Regex matching the input filename stem,
+            without its ``.nii`` or ``.nii.gz`` extension.
+        extension_pattern: Regex matching the extensions, e.g.
+            ``nii``, `nii.gz`` for nifti files or
+            ``gii``, ``stl`` for surface files.
+        output_label: BIDS entities to append after subject/session/
+            acquisition entities, e.g. ``seg-bounti`` or
+            ``rec-nesvor_seg-bounti``.
+        output_suffix: BIDS suffix to append befor extension,
+            e.g. ``T2w`` or ``dseg``.
+        input_path_pattern: for preprocessing,      
+
+    Returns:
+        List of four ``(pattern, replacement)`` pairs suitable for
+        ``datasink.inputs.regexp_substitutions``.
+    """
+    root_pattern = re.escape(output_root)
+    extension_regex = rf"(?P<ext>\.{extension_pattern})$"
+
+    layouts = [
+        (
+            rf".*?_?acquisition_(?P<acq>[^_/]+)"
+            rf"_session_(?P<ses>[^_/]+)_subject_(?P<sub>[^_/]+)"
+            rf"{input_path_pattern}",
+            rf"{output_root}/sub-\g<sub>/ses-\g<ses>/{datatype}"
+            rf"/sub-\g<sub>_ses-\g<ses>_acq-\g<acq>"
+            rf"_{output_label}_{output_suffix}\g<ext>",
+        ),
+        (
+            rf"(?!.*?_?acquisition_[^_/]+)"
+            rf".*?_?session_(?P<ses>[^_/]+)_subject_(?P<sub>[^_/]+)"
+            rf"{input_path_pattern}",
+            rf"{output_root}/sub-\g<sub>/ses-\g<ses>/{datatype}"
+            rf"/sub-\g<sub>_ses-\g<ses>_{output_label}"
+            rf"_{output_suffix}\g<ext>",
+        ),
+        (
+            rf"(?!.*?_?session_[^_/]+)"
+            rf".*?_?acquisition_(?P<acq>[^_/]+)_subject_(?P<sub>[^_/]+)"
+            rf"{input_path_pattern}",
+            rf"{output_root}/sub-\g<sub>/{datatype}"
+            rf"/sub-\g<sub>_acq-\g<acq>_{output_label}"
+            rf"_{output_suffix}\g<ext>",
+        ),
+        (
+            rf"(?!.*?_?acquisition_[^_/]+)(?!.*?_?session_[^_/]+)"
+            rf".*?_?subject_(?P<sub>[^_/]+){input_path_pattern}",
+            rf"{output_root}/sub-\g<sub>/{datatype}"
+            rf"/sub-\g<sub>_{output_label}_{output_suffix}\g<ext>",
+        ),
+    ]
+
+    return [
+        (
+            rf"^{root_pattern}/{path_pattern}"
+            rf"{input_filename_pattern}{extension_regex}",
+            replacement,
+        )
+        for path_pattern, replacement in layouts
+    ]

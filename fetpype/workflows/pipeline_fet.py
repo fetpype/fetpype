@@ -203,7 +203,7 @@ def create_main_workflow(
             # Connect the pipeline to the datasink
             main_workflow.connect(
                 fet_pipe,
-                "Preprocessing.Cropping.output_stacks",
+                "Preprocessing.Cropping.output_image",
                 preprocessing_datasink_cropped,
                 "@stacks",
             )

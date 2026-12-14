@@ -197,6 +197,20 @@ def create_bids_datasink(
     bids_derivatives_root = out_dir  # we already pass the bids derivatives
 
     if pipeline_name == "preprocessing":
+        # ** Rule 0: Brain mask **
+        regex_subs.extend(
+            build_bids_entity_substitutions(
+                output_root=bids_derivatives_root,
+                datatype=datatype,
+                input_filename_pattern=r"[^/]*?(?:_(?P<run>run-\d+))?"
+                                       r"_mask",
+                extension_pattern=r"nii(?:\.gz)?",
+                input_path_pattern=r".*?/?BrainExtraction.*/",
+                output_label=r"\g<run>_desc-brain",
+                output_suffix="mask"
+            )
+        )
+
         # ** Rule 1: Preprocessing Stacks (Denoised) **
         if desc_label == "denoised":
             regex_subs.extend(
@@ -206,13 +220,41 @@ def create_bids_datasink(
                     input_filename_pattern=r"[^/]*?(?:_(?P<run>run-\d+))?"
                                            r"_T2w_noise_corrected",
                     extension_pattern=r"nii(?:\.gz)?",
-                    input_path_pattern=r".*?/?_denoising.*/",
+                    input_path_pattern=r".*?/?Denoising.*/",
+                    output_label=rf"\g<run>_desc-{desc_label}",
+                    output_suffix="T2w"
+                )
+            )
+        # ** Rule 1 bis: Preprocessing Stacks (Bias corrected) **
+        if desc_label == "biascorrected":
+            regex_subs.extend(
+                build_bids_entity_substitutions(
+                    output_root=bids_derivatives_root,
+                    datatype=datatype,
+                    input_filename_pattern=r"[^/]*?(?:_(?P<run>run-\d+))?"
+                                           r"_T2w",
+                    extension_pattern=r"nii(?:\.gz)?",
+                    input_path_pattern=r".*?/?BiasCorrection.*/",
                     output_label=rf"\g<run>_desc-{desc_label}",
                     output_suffix="T2w"
                 )
             )
 
-        # ** Rule 2: Preprocessing Masks (Cropped) **
+        # ** Rule 2: Preprocessing Masks (Dilated) **
+        if desc_label == "dilated":
+            regex_subs.extend(
+                build_bids_entity_substitutions(
+                    output_root=bids_derivatives_root,
+                    datatype=datatype,
+                    input_filename_pattern=r"[^/]*?(?:_(?P<run>run-\d+))?"
+                                           r"_dilated_mask",
+                    extension_pattern=r"nii(?:\.gz)?",
+                    input_path_pattern=r".*?/?MaskDilation.*/",
+                    output_label=rf"\g<run>_desc-{desc_label}",
+                    output_suffix="mask"
+                )
+            )
+        # ** Rule 2 bis: Preprocessing Masks (Cropped) **
         if desc_label == "cropped":
             regex_subs.extend(
                 build_bids_entity_substitutions(
@@ -221,7 +263,7 @@ def create_bids_datasink(
                     input_filename_pattern=r"[^/]*?(?:_(?P<run>run-\d+))?"
                                            r"_mask",
                     extension_pattern=r"nii(?:\.gz)?",
-                    input_path_pattern=r".*?/?_cropping.*/",
+                    input_path_pattern=r".*?/?Cropping.*/",
                     output_label=rf"\g<run>_desc-{desc_label}",
                     output_suffix="mask"
                 )

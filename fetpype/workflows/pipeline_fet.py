@@ -159,35 +159,86 @@ def create_main_workflow(
             datasink_path_intermediate, "preprocessing", cfg=cfg.reconstruction
         )
 
-        # Create a datasink for the preprocessing pipeline
-        preprocessing_datasink_denoised = create_bids_datasink(
-            out_dir=datasink_path_intermediate,
-            pipeline_name="preprocessing",  # Use combined name
-            strip_dir=main_workflow.base_dir,
-            name="preprocessing_datasink_denoised",
-            desc_label="denoised",
-        )
-        preprocessing_datasink_masked = create_bids_datasink(
-            out_dir=datasink_path_intermediate,
-            pipeline_name="preprocessing",  # Use combined name
-            strip_dir=main_workflow.base_dir,
-            name="preprocessing_datasink_cropped",
-            desc_label="cropped",
-        )
-
-        # Connect the pipeline to the datasinks
-        main_workflow.connect(
-            fet_pipe,
-            "Preprocessing.outputnode.stacks",
-            preprocessing_datasink_denoised,
-            "@stacks",
-        )
-        main_workflow.connect(
-            fet_pipe,
-            "Preprocessing.outputnode.masks",
-            preprocessing_datasink_masked,
-            "@masks",
-        )
+        if not load_masks:
+            # Create datasink for brain extraction
+            preprocessing_datasink_mask = create_bids_datasink(
+                        out_dir=datasink_path_intermediate,
+                        pipeline_name="preprocessing",  # Use combined name
+                        strip_dir=main_workflow.base_dir,
+                        name="preprocessing_datasink_mask",
+                        desc_label=None,
+                    )
+            # Connect the pipeline to the datasink
+            main_workflow.connect(
+                fet_pipe,
+                "Preprocessing.BrainExtraction.output_masks",
+                preprocessing_datasink_mask,
+                "@masks",
+            )
+        if cfg.preprocessing.mask_dilation.enabled:
+            # Create datasink for mask dilation
+            preprocessing_datasink_dilated = create_bids_datasink(
+                        out_dir=datasink_path_intermediate,
+                        pipeline_name="preprocessing",  # Use combined name
+                        strip_dir=main_workflow.base_dir,
+                        name="preprocessing_datasink_mask_dilated",
+                        desc_label="dilated",
+                    )
+            # Connect the pipeline to the datasink
+            main_workflow.connect(
+                fet_pipe,
+                "Preprocessing.MaskDilation.dilated_mask",
+                preprocessing_datasink_dilated,
+                "@masks",
+            )
+        if cfg.preprocessing.cropping.enabled:
+            # Create datasink for brain extraction
+            preprocessing_datasink_cropped = create_bids_datasink(
+                        out_dir=datasink_path_intermediate,
+                        pipeline_name="preprocessing",  # Use combined name
+                        strip_dir=main_workflow.base_dir,
+                        name="preprocessing_datasink_cropped",
+                        desc_label="cropped",
+                    )
+            # Connect the pipeline to the datasink
+            main_workflow.connect(
+                fet_pipe,
+                "Preprocessing.Cropping.output_stacks",
+                preprocessing_datasink_cropped,
+                "@stacks",
+            )
+        if cfg.preprocessing.denoising.enabled:
+            # Create datasink for brain extraction
+            preprocessing_datasink_denoised = create_bids_datasink(
+                        out_dir=datasink_path_intermediate,
+                        pipeline_name="preprocessing",  # Use combined name
+                        strip_dir=main_workflow.base_dir,
+                        name="preprocessing_datasink_denoised",
+                        desc_label="denoised",
+                    )
+            # Connect the pipeline to the datasink
+            main_workflow.connect(
+                fet_pipe,
+                "Preprocessing.Denoising.output_stacks",
+                preprocessing_datasink_denoised,
+                "@stacks",
+            )
+        if cfg.preprocessing.bias_correction.enabled:
+            # Create datasink for brain extraction
+            preprocessing_datasink_corrected = create_bids_datasink(
+                        out_dir=datasink_path_intermediate,
+                        pipeline_name="preprocessing",  # Use combined name
+                        strip_dir=main_workflow.base_dir,
+                        name="preprocessing_datasink_corrected",
+                        desc_label="biascorrected",
+                    )
+            # Connect the pipeline to the datasink
+            main_workflow.connect(
+                fet_pipe,
+                "Preprocessing.BiasCorrection.output_stacks",
+                preprocessing_datasink_corrected,
+                "@stacks",
+            )
 
     recon_datasink = create_bids_datasink(
         out_dir=out_dir,

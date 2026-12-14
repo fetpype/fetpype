@@ -166,7 +166,7 @@ def create_main_workflow(
                         pipeline_name="preprocessing",  # Use combined name
                         strip_dir=main_workflow.base_dir,
                         name="preprocessing_datasink_mask",
-                        desc_label=None,
+                        desc_label="brain",
                     )
             # Connect the pipeline to the datasink
             main_workflow.connect(
@@ -201,6 +201,12 @@ def create_main_workflow(
                         desc_label="cropped",
                     )
             # Connect the pipeline to the datasink
+            main_workflow.connect(
+                fet_pipe,
+                "Preprocessing.Cropping.output_mask",
+                preprocessing_datasink_cropped,
+                "@masks",
+            )
             main_workflow.connect(
                 fet_pipe,
                 "Preprocessing.Cropping.output_image",

@@ -94,6 +94,7 @@ def create_surf_workflow(
             is_valid = False
             for n in name:
                 if n.lower() in [s.lower() for s in VALID_SEGMENTATION]:
+                    seg_name = n.lower()
                     is_valid = True
                     break
             if not is_valid:
@@ -159,6 +160,15 @@ def create_surf_workflow(
     seg_label = get_label_from_files(data_dir,
                                      label="seg",
                                      suffix="dseg")
+    if not ignore_checks:
+        if not seg_name == seg_label.lower():
+            raise ValueError(
+                f"Segmentation method <{seg_name}> in the JSON file "
+                f"is not the same as the segmentation label <{seg_label} "
+                "in the nifti filenames.\n"
+                "If you know what you are doing, you can ignore "
+                "this error by adding --ignore_check to the command line."
+            )
 
     create_description_file(out_dir, pipeline_name, prev_desc, cfg.surface)
     # Create another datasink for the surface pipeline

@@ -143,14 +143,8 @@ def create_surf_workflow(
 
     # Surface data sink:
     pipeline_name = cfg.surface.pipeline
-    datasink_path = os.path.join(out_dir, pipeline_name)
     # Create json file to make it BIDS compliant if doesnt exist
     # Eventually, add all parameters to the json file
-    os.makedirs(datasink_path, exist_ok=True)
-
-    # Create datasink
-    pipeline_name = cfg.surface.pipeline
-    os.makedirs(datasink_path, exist_ok=True)
     prev_desc = os.path.join(data_dir, "dataset_description.json")
     if not os.path.exists(prev_desc):
         prev_desc = None

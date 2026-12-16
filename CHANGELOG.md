@@ -4,6 +4,8 @@ All notable changes to fetpype are documented here. Releases follow [semantic ve
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-16
+
 ### Added
 - save all the preprocessing files with the `--save-intermediates` flag in the `pipeline_fet` workflow (brain mask, dilated brain mask, cropped images, bias corrected images).
 - add test for regex substitution rules for preprocessing filenames and surface reconstruction filenames.

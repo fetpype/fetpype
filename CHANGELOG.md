@@ -4,6 +4,20 @@ All notable changes to fetpype are documented here. Releases follow [semantic ve
 
 ## [Unreleased]
 
+### Added
+- save all the preprocessing files with the `--save-intermediates` flag in the `pipeline_fet` workflow (brain mask, dilated brain mask, cropped images, bias corrected images).
+- add test for regex substitution rules for preprocessing filenames and surface reconstruction filenames.
+
+### Changed
+- add function in regex substitution rules to handle the four cases with/without session/acquisition.
+- remove the condition on `rec_label` to activate the rule 4 (for segmentation) even if there is no reconstruction label in the 3D T2 filenames.
+
+### Fixed
+- fix regex substitution rules for preprocessing filenames (denoised images and cropped masks).
+
+### Removed
+- remove the Rule 4.6 (for multi-BOUNTI segmentation) from regex substitution rules because it is now included in the Rule 4 that handle all the segmentation methods.
+
 ## [2.0.0] - 2026-10-08
 
 ### Added

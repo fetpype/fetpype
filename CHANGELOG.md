@@ -4,6 +4,18 @@ All notable changes to fetpype are documented here. Releases follow [semantic ve
 
 ## [Unreleased]
 
+### Added
+- add `fetpype_run_surf` workflow to the documentation.
+
+### Changed
+- rec and seg labels are now set based on input filenames in `fetpype_run_surf` and `fetpype_run_seg` (only rec label) workflows.
+- changed the default brain extraction method for singularity in the documentation.
+
+### Fixed
+- fix `fetpype_run_surf` workflow with right connections for output nodes.
+- fix checks on the reconstruction or segmentation methods in `fetpype_run_surf` and `fetpype_run_seg` workflows (inside the `if not ignore_checks` condition).
+- remove useless folder creation.
+
 ## [2.1.0] - 2026-12-16
 
 ### Added

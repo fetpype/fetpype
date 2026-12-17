@@ -4,6 +4,8 @@ All notable changes to fetpype are documented here. Releases follow [semantic ve
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-17
+
 ### Added
 - add `fetpype_run_surf` workflow to the documentation.
 

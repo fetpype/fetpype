@@ -4,6 +4,10 @@ All notable changes to fetpype are documented here. Releases follow [semantic ve
 
 ## [Unreleased]
 
+### Changed
+- update doc on output data with new datasink rules for preprocessing files
+- clarify singularity instructions in the home page of the doc
+
 ## [2.1.1] - 2026-12-17
 
 ### Added

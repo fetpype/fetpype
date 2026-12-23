@@ -102,13 +102,14 @@ This config defines a pipeline that will run the default preprocessing step (def
 The details of the configs, the attributes and methods implemented is available [in this page](pipelines.md).
 
 #### Singularity 
-Fetpype also supports running pipelines using Singularity containers. To run your pipeline with Singularity, ensure that you have Singularity installed and available. Currently, singularity images need to be built manually and saved to a folder with the command: 
+Fetpype also supports running pipelines using Singularity containers. To run your pipeline with Singularity, ensure that you have Singularity installed and available. Currently, singularity images need to be built manually and saved to one folder with the command: 
 ```bash
 singularity pull /path/to/singularity_images/<singularity_image.sif> docker://<path_to_docker_image>
 # example for fetpype_utils docker image
 singularity pull fetpype_utils.sif docker://fetpype/fetpype_utils:latest
 ```
-You can indicate the "path/to/singularity_images" in the .yaml file in the "singularity_path" field (see [configs/default_sg.yaml](../configs/default_sg.yaml) for an example). The list of images and their name that are needed to run the pipeline is as follows:
+
+The list of images and their name that are needed to run the pipeline is as follows:
 
 - `nesvor.sif` for the NeSVoR pipeline (junshenxu/nesvor:v0.5.0)
 - `niftymic.sif` for the NiftyMIC pipeline (from renbem/niftymic:latest)
@@ -118,7 +119,16 @@ You can indicate the "path/to/singularity_images" in the .yaml file in the "sing
 - `fetpype_utils.sif` for the utils pipeline (from fetpype/fetpype_utils:latest)
 - `surf_proc.sif`for the surface processing pipeline (from fetpype/surf_proc:latest)
 
-In the config file, you can also define directory mappings between containers and the host system in the "singularity_mount" field. Finally, you will need to specify the path to a temporary directory on your host system in the "singularity_home" field (do not forget to create the directory before launching the pipeline!). This directory will be used by the containers to save temporary files, the path within the container must be "/home/tmp_proc".
+Fill the singularity section in the master config located at [configs/default_sg.yaml](../configs/default_sg.yaml).
+
+```yaml
+container: "singularity"
+singularity_path: </path/to/singularity_images> # path to the folder where all the singularity images are saved.
+singularity_mount: </path/in/the/host:/path/in/the/container> # directory mappings between containers and the host system.
+singularity_home: </path/to/host/tmp/dir>:/home/tmp_proc # directory to save temporary files.
+```
+
+Do not forget to create the temporary directory on your host system !
 
 #### Just run it!
 Once you chose the pipeline that you are going to run, you can then run it by calling 
@@ -143,7 +153,7 @@ Feel free to explore how fetpype works and what it can do!
 ---
 ## Reference
 If you used `Fetpype` in your research, please cite the following paper:
-```
+```bibtex
 @article{sanchez2026fetpype,
   title = {Fetpype: An Open-Source Pipeline for Reproducible Fetal Brain MRI Analysis},
   author = {Sanchez, Thomas and Martí-Juan, Gerard and Meunier, David and Ballester, Miguel Angel Gonzalez and Camara, Oscar and Eixarch, Elisenda and Piella, Gemma and Cuadra, Meritxell Bach and Auzias, Guillaume},
